@@ -1,0 +1,57 @@
+[package]
+name = "gigi-core"
+description = "Pure-Rust core for gigi: tails Valorant's ShooterGame.log and emits live game-state events. No FFI, no memory reads."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/hoangvu12/gigi"
+readme = "README.md"
+keywords = ["valorant", "riot", "game-state", "ocr", "gaming"]
+categories = ["game-development", "parser-implementations"]
+
+[lib]
+name = "gigi_core"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+once_cell = { workspace = true }
+notify = { workspace = true }
+uuid = { workspace = true }
+tokio = { workspace = true, features = ["sync", "rt", "rt-multi-thread", "macros", "time"] }
+# Local client API (Phase 2). Default TLS = schannel on Windows (no extra build
+# tooling); we accept the self-signed localhost cert at call time.
+reqwest = { workspace = true, features = ["json"] }
+base64 = { workspace = true }
+
+# --- OCR (Phase 3), opt-in via `feature = "ocr"`, Windows-only. Optional so the
+# default build stays dependency-free and the existing tests keep passing. ---
+# ONNX digit-classifier backend (feature = "ocr-onnx"). Pure-Rust inference via
+# `tract` — no native runtime, so gigi-core stays FFI-free.
+tract-onnx = { workspace = true, optional = true }
+windows-capture = { workspace = true, optional = true }
+windows = { workspace = true, optional = true, features = [
+    "Foundation",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Security_Cryptography",
+    "Storage_Streams",
+    "Win32_System_Com",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+] }
+
+[features]
+# Live score / health via screen capture. Off by default so the bare crate stays
+# dependency-free (no native/FFI deps) and the default tests keep passing. Bundles
+# BOTH recognition backends: the pure-Rust ONNX digit classifier (`tract`, the
+# default reader) and `Windows.Media.Ocr` (the runtime A/B fallback, selected with
+# `GIGI_OCR_BACKEND=windows`). The backend is chosen at runtime, so a vision build
+# gets the better ONNX reader out of the box.
+ocr = ["dep:windows", "dep:windows-capture", "dep:tract-onnx"]
+# Deprecated alias, kept so existing `--features ocr-onnx` invocations still work:
+# the ONNX backend is now part of `ocr`.
+ocr-onnx = ["ocr"]

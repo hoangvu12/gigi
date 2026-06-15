@@ -1,0 +1,65 @@
+{
+  "name": "@hoangvu12/gigi",
+  "version": "0.1.0",
+  "description": "Live Valorant game-state (match/agent/map/round/score/health/K-D) without Overwolf. Read-only Rust core + napi-rs binding, with an opt-in OCR vision layer.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "author": "hoangvu12",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoangvu12/gigi.git"
+  },
+  "homepage": "https://github.com/hoangvu12/gigi#readme",
+  "bugs": {
+    "url": "https://github.com/hoangvu12/gigi/issues"
+  },
+  "keywords": [
+    "valorant",
+    "riot",
+    "game-state",
+    "overlay",
+    "ocr",
+    "esports",
+    "napi-rs",
+    "rust"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "binding.js",
+    "binding.d.ts",
+    "*.node",
+    "README.md"
+  ],
+  "napi": {
+    "name": "binding",
+    "triples": {
+      "defaults": false,
+      "additional": [
+        "x86_64-pc-windows-msvc"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">= 16"
+  },
+  "scripts": {
+    "build": "napi build --platform --release --js binding.js --dts binding.d.ts",
+    "build:ocr": "napi build --platform --release --js binding.js --dts binding.d.ts -- --features ocr",
+    "build:debug": "napi build --platform --js binding.js --dts binding.d.ts",
+    "test": "node test.js"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4"
+  }
+}

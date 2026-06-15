@@ -1,0 +1,18 @@
+/target
+**/node_modules
+# napi build artifacts (rebuilt via `npm run build`)
+*.node
+crates/gigi-node/binding.js
+crates/gigi-node/binding.d.ts
+package-lock.json
+
+# ML: keep the pipeline source (scripts/docs/labels), exclude all the heavy
+# datasets, captures, downloaded VODs, and model checkpoints (GBs). The SHIPPED
+# model lives in crates/gigi-core/src/vision/digits11.onnx and IS committed.
+/ml/*
+!/ml/*.py
+!/ml/*.md
+!/ml/*.json
+
+# Local agent/editor state
+/.claude

@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gigi-core",
+    "crates/gigi-node",
+    "examples/rust-cli",
+]
+
+# gigi-node is a cdylib node addon; keep `cargo build`/`cargo test` (acceptance)
+# focused on the pure-Rust core + the CLI example. Build the node binding
+# explicitly with `cargo build -p gigi-node` or `npm run build`.
+default-members = [
+    "crates/gigi-core",
+    "examples/rust-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/hoangvu12/gigi"
+
+[profile.release]
+lto = true
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+once_cell = "1"
+notify = "6"
+tokio = { version = "1" }
+uuid = { version = "1", features = ["v4"] }
+reqwest = { version = "0.12" }
+base64 = "0.22"
+# OCR phase (feature = "ocr"), Windows-only. windows-capture 2.x pins
+# windows 0.62.x; keep these in lock-step so the D3D11 texture/COM types match.
+windows = { version = "0.62" }
+windows-capture = { version = "2" }
+# ONNX digit classifier backend (feature = "ocr-onnx"). tract is PURE RUST (no
+# native ONNX Runtime to link), so it keeps gigi-core's "no FFI" invariant.
+tract-onnx = { version = "0.23" }
